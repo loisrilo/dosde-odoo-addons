@@ -10,6 +10,12 @@
                 <field name="amount" />
                 <field name="date" />
                 <field name="description" optional="hide" />
+                <field
+                    name="tag_ids"
+                    widget="many2many_tags"
+                    options="{'color_field': 'color'}"
+                    optional="show"
+                />
             </list>
         </field>
     </record>
@@ -24,6 +30,11 @@
                         <group>
                             <field name="amount" />
                             <field name="description" />
+                            <field
+                                name="tag_ids"
+                                widget="many2many_tags"
+                                options="{'color_field': 'color'}"
+                            />
                             <field name="date" />
                         </group>
                         <group>
@@ -55,6 +66,7 @@
             <search>
                 <field name="user_id" />
                 <field name="pot_id" />
+                <field name="tag_ids" />
                 <filter
                     name="filter_open_pot"
                     string="Open Pot"

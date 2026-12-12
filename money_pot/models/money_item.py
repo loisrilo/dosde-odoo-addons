@@ -34,6 +34,7 @@ class MoneyItem(models.Model):
     )
     amount = fields.Float()
     description = fields.Char()
+    tag_ids = fields.Many2many(comodel_name="money.item.tag", string="Tags")
 
     @api.constrains("pot_id")
     def _check_pot_open(self):

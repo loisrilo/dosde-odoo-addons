@@ -16,5 +16,6 @@
         "security/ir.model.access.csv",
         "views/money_pot_view.xml",
         "views/money_item_view.xml",
+        "views/money_item_tag_views.xml",
     ],
 }
