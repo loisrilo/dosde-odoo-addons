@@ -7,7 +7,7 @@ from odoo.exceptions import ValidationError
 class MoneyItem(models.Model):
     _name = "money.item"
     _description = "Money Item"
-    _order = "id desc"
+    _order = "date desc, id desc"
     _rec_name = "user_id"
 
     def _get_pot_id(self):
