@@ -4,6 +4,7 @@ import zipfile
 from io import BytesIO
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class MusicTrack(models.Model):
@@ -41,11 +42,35 @@ class MusicTrack(models.Model):
             rec.filename = f"{rec.artist_id.name} - {rec.name}.mp3"
 
     def action_music_zip_download(self):
+        missing = self.search([("id", "in", self.ids), ("file", "=", False)])
+        if missing == self:
+            raise UserError(self.env._("None of the selected tracks has a file."))
         ids = ",".join(map(str, self.ids))
-        return {
+        download_action = {
             "type": "ir.actions.act_url",
             "url": f"/web/music_track/download_zip?ids={ids}",
             "target": "self",
+        }
+        if not missing:
+            return download_action
+        names = ", ".join(missing[:10].mapped("name"))
+        if len(missing) > 10:
+            names += ", ..."
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "type": "warning",
+                "sticky": True,
+                "title": self.env._("Incomplete ZIP"),
+                "message": self.env._(
+                    "Tracks without file, not included in the ZIP (%(count)s): "
+                    "%(names)s",
+                    count=len(missing),
+                    names=names,
+                ),
+                "next": download_action,
+            },
         }
 
     def _create_temp_zip(self):
@@ -62,9 +87,9 @@ class MusicTrack(models.Model):
                 attachment = attachments.filtered(
                     lambda a, rec_id=rec.id: a.res_id == rec_id
                 )
-                zip_file.write(
-                    attachment._full_path(attachment.store_fname), rec.filename
-                )
+                content = attachment.raw
+                if content:
+                    zip_file.writestr(rec.filename, content)
             zip_buffer.seek(0)
             zip_file.close()
-        return zip_buffer
+        return zip_buffer if zip_file.namelist() else None

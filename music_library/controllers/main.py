@@ -7,11 +7,10 @@ from odoo.http import request
 class MusicLibraryController(http.Controller):
     @http.route("/web/music_track/download_zip", type="http", auth="user")
     def download_zip(self, ids=None):
-        ids = [] if not ids else ids
-        if len(ids) == 0:
-            return
-        list_ids = map(int, ids.split(","))
+        list_ids = map(int, ids.split(",")) if ids else []
         out_file = request.env["music.track"].browse(list_ids)._create_temp_zip()
+        if not out_file:
+            raise request.not_found(_("None of the selected tracks has a file."))
         stream = http.Stream(
             type="data",
             data=out_file.getvalue(),
